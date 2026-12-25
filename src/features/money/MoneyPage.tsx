@@ -32,10 +32,11 @@ export default function MoneyPage({ settings, day }: { settings: Settings; day: 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!parsed) return;
-    await addExpense({ date: day, paisa: parsed.paisa, category, note: parsed.note });
-    setSaved(`Saved ${formatPaisa(parsed.paisa)} in ${category}.`);
+    // Clear the box first, so typing the next one straight away is never lost.
     setText('');
     setCatOverride(null);
+    await addExpense({ date: day, paisa: parsed.paisa, category, note: parsed.note });
+    setSaved(`Saved ${formatPaisa(parsed.paisa)} in ${category}.`);
   }
 
   return (

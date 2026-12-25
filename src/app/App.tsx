@@ -35,6 +35,7 @@ export function App() {
     const on = () => {
       setTab(readTab());
       window.scrollTo(0, 0);
+      document.getElementById('main')?.focus({ preventScroll: true });
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);

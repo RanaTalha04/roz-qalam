@@ -10,8 +10,8 @@ export function QuickAdd({ date, placeholder = 'Add a task, e.g. "call ammi 5pm"
     e.preventDefault();
     if (!text.trim()) return;
     const p = parseQuickTask(text);
-    await addTask({ ...p, date });
     setText('');
+    await addTask({ ...p, date });
   }
   return (
     <form className="row" onSubmit={submit} style={{ marginTop: 8 }}>
