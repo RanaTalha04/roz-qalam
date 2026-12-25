@@ -17,6 +17,15 @@ export function now(): Date {
   return clock();
 }
 
+/** Tell the screen when the device storage is full, so it can show a simple message. */
+function reportWriteError(e: unknown): never {
+  const name = (e as { name?: string; inner?: { name?: string } })?.inner?.name ?? (e as { name?: string })?.name;
+  if (typeof window !== 'undefined' && name === 'QuotaExceededError') {
+    window.dispatchEvent(new CustomEvent('roz-storage-full'));
+  }
+  throw e;
+}
+
 function table<T extends TableName>(name: T) {
   return db.table<TableMap[T], string>(name);
 }
@@ -44,10 +53,12 @@ function outboxRow(name: TableName, id: string): OutboxItem {
 /** Save a whole record (insert or replace). updated_at is always refreshed. */
 export async function put<T extends TableName>(name: T, record: TableMap[T]): Promise<TableMap[T]> {
   const saved = { ...record, updated_at: nowIso() } as TableMap[T];
-  await db.transaction('rw', [table(name), db.outbox], async () => {
-    await table(name).put(saved);
-    await db.outbox.put(outboxRow(name, saved.id));
-  });
+  await db
+    .transaction('rw', [table(name), db.outbox], async () => {
+      await table(name).put(saved);
+      await db.outbox.put(outboxRow(name, saved.id));
+    })
+    .catch(reportWriteError);
   return saved;
 }
 
@@ -64,7 +75,7 @@ export async function patch<T extends TableName>(
     result = { ...current, ...changes, updated_at: nowIso() } as TableMap[T];
     await table(name).put(result);
     await db.outbox.put(outboxRow(name, id));
-  });
+  }).catch(reportWriteError);
   return result;
 }
 
