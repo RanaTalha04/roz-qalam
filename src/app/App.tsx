@@ -4,6 +4,8 @@ import { runRollOver } from '../features/tasks/repo';
 import { Icon } from '../ui/Icon';
 import { useSettings, useToday } from './hooks';
 import { StatusBanner } from './StatusBanner';
+import { startSync } from '../sync/runner';
+import { syncPrayerReminders } from '../features/reminders/repo';
 
 const PlanPage = lazy(() => import('../features/tasks/PlanPage'));
 const MoneyPage = lazy(() => import('../features/money/MoneyPage'));
@@ -38,10 +40,21 @@ export function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
+  useEffect(() => {
+    startSync();
+  }, []);
+
   // Move unfinished tasks to today, quietly, whenever the day changes.
   useEffect(() => {
     runRollOver().catch(() => {});
   }, [day]);
+
+  // Keep prayer reminders for the coming days in line with the switches.
+  const prayerKey = JSON.stringify(settings.prayer_reminders) + settings.use_device_location;
+  useEffect(() => {
+    syncPrayerReminders(settings).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, prayerKey]);
 
   // Theme: paper, night, or follow the device.
   useEffect(() => {
