@@ -39,9 +39,9 @@ The anon key is safe in the browser because row-level security protects every ro
 ## 3. Create the tables
 
 ```bash
-npx supabase login
+npx supabase login        # run in your own terminal, it opens the browser
 npx supabase link --project-ref YOUR-PROJECT-REF    # the part before .supabase.co
-npx supabase db push                                 # runs supabase/migrations in order
+npx supabase db push --remote                        # runs supabase/migrations in order on your project
 ```
 
 This creates the tables, turns on row-level security, makes the private `vision` photo bucket, and starts the reminder check (pg_cron). Updates add new migration files and never erase data.
